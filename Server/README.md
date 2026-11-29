@@ -278,3 +278,17 @@ MIT License - See [LICENSE](https://github.com/CoplayDev/unity-mcp/blob/main/LIC
 With HTTP selected in Unity, Configure or Repair Connection writes a stdio command for Claude Desktop that runs `mcp-for-unity-proxy --url http://127.0.0.1:8088/mcp` from the matching Light server package. Substitute your server's port. This proxy shares the existing HTTP server; it does not launch another Unity backend or require Node.js. It retains an upstream MCP session for each Desktop session, keeping instance selection and reservation credentials across requests.
 
 Restart/reconnect Claude Desktop after changing its configuration. The bridge lists the running server's tools rather than maintaining a separate tool catalog.
+
+### Updating the server's Python dependencies
+
+The Git-installed server publishes exact runtime dependency versions in its package metadata so fresh `uvx` installs use the tested versions. The direct requirements live in the `runtime-inputs` dependency group. From the `Server` directory, regenerate the runtime pins and lockfile together:
+
+```sh
+uv pip compile --group runtime-inputs --universal --python-version 3.10 --upgrade --no-annotate --no-header -o requirements-runtime.txt
+uv lock --upgrade
+uv sync --locked --extra dev
+```
+
+Python 3.11 or newer is recommended for this release. Python 3.10 resolves dnspython 2.8.0, which has published denial-of-service advisories for parsing untrusted DNS messages and zone files. The patched dnspython 2.9.2 requires Python 3.11 or newer.
+
+Review advisories for the resolved versions and run the server tests before updating the editor's server commit pin. The package index configured for uv remains a source of trust for `uvx` installations. For a checkout that verifies distribution hashes from the committed lockfile, use `uv sync --locked`.
