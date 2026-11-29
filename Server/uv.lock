@@ -1284,7 +1284,7 @@ wheels = [
 
 [[package]]
 name = "mcpforunityserver"
-version = "1.0.4"
+version = "1.0.5"
 source = { editable = "." }
 dependencies = [
     { name = "aiofile", version = "3.8.8", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
