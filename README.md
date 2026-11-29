@@ -104,7 +104,7 @@ Other changes:
 
 2. **Configure your client.** Open **Window → Unity MCP Light**, and on the **Connect** tab choose **Configure All Detected Clients** (or configure one client), then restart your MCP client. If the transport warning persists or Unity has no session, select the affected client and click **Repair Connection** in the Server section. It reapplies the configuration and starts/reconnects the bridge; its result tells you whether the client still needs a restart. See [connection repair](docs/connection-repair.md).
 
-   Clients are registered under the server name **`unity-mcp-light`** (for example `claude mcp add ... unity-mcp-light` in Claude Code, `[mcp_servers.unity-mcp-light]` in Codex). The Python server is fetched from this repository's `Server/` folder at `v1.0.4`, not from PyPI, so you get this fork's trimmed tool set without extra setup.
+   Clients are registered under the server name **`unity-mcp-light`** (for example `claude mcp add ... unity-mcp-light` in Claude Code, `[mcp_servers.unity-mcp-light]` in Codex). The Python server is fetched from this repository's `Server/` folder at a pinned commit that includes the telemetry removal.
 
 3. **Agent guidance is automatic.** Every new MCP connection receives the shared-editor workflow, including Claude Desktop through its HTTP bridge. No copying agent instructions is needed. **Install Skills** is optional extra reference material for Claude Code and Codex; it installs to `~/.claude/skills/unity-mcp-light` or `~/.codex/skills/unity-mcp-light`. Reconnect clients after a server update to reload connection instructions; start a new conversation if it retains an old skill.
 
