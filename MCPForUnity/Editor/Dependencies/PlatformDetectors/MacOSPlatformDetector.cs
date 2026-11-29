@@ -82,7 +82,7 @@ namespace MCPForUnity.Editor.Dependencies.PlatformDetectors
    - Direct download: https://python.org/downloads/macos/
 
 2. uv Package Manager: Install via curl or Homebrew
-   - Curl: curl -LsSf https://astral.sh/uv/install.sh | sh
+   - Use Install UV Automatically in the Unity MCP Light setup window.
    - Homebrew: brew install uv
 
 3. MCP Server: Will be installed automatically by MCP for Unity Bridge

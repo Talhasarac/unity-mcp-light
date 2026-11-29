@@ -86,7 +86,7 @@ namespace MCPForUnity.Editor.Dependencies.PlatformDetectors
    - Direct download: https://python.org/downloads/windows/
 
 2. uv Package Manager: Install via PowerShell
-   - Run: powershell -ExecutionPolicy ByPass -c ""irm https://astral.sh/uv/install.ps1 | iex""
+   - Use Install UV Automatically in the Unity MCP Light setup window.
    - Or download from: https://github.com/astral-sh/uv/releases
 
 3. MCP Server: Will be installed automatically by MCP for Unity Bridge";

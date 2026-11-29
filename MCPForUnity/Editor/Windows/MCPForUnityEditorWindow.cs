@@ -935,9 +935,42 @@ namespace MCPForUnity.Editor.Windows
 
         private static void BatchUpmAdd(string[] packageIds, Action onComplete = null)
         {
+            try
+            {
+                string manifestPath = System.IO.Path.Combine(Application.dataPath, "../Packages/manifest.json");
+                var manifest = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(manifestPath));
+                if (!UsesUnityRegistry(manifest, packageIds))
+                    throw new InvalidOperationException("The project routes an optional dependency to a custom registry. Install it directly in Package Manager if you trust that registry.");
+            }
+            catch (Exception ex)
+            {
+                EditorUtility.DisplayDialog("Package installation stopped", ex.Message, "OK");
+                onComplete?.Invoke();
+                return;
+            }
             var request = UnityEditor.PackageManager.Client.AddAndRemove(packageIds, null);
             EditorUtility.DisplayProgressBar("Installing Packages", $"Installing {packageIds.Length} package(s)...", 0.5f);
             PollUpmRequest(request, "install", onComplete);
+        }
+
+        internal static bool UsesUnityRegistry(Newtonsoft.Json.Linq.JObject manifest, string[] packageIds)
+        {
+            bool IsOfficial(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+                && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort
+                && string.Equals(uri.Host, "packages.unity.com", StringComparison.OrdinalIgnoreCase)
+                && uri.UserInfo.Length == 0 && uri.AbsolutePath == "/" && uri.Query.Length == 0 && uri.Fragment.Length == 0;
+
+            if (manifest["registry"] != null && !IsOfficial((string)manifest["registry"]))
+                return false;
+
+            foreach (var registry in manifest["scopedRegistries"] ?? new Newtonsoft.Json.Linq.JArray())
+            {
+                if (IsOfficial((string)registry["url"])) continue;
+                foreach (string scope in registry["scopes"] ?? new Newtonsoft.Json.Linq.JArray())
+                    if (packageIds.Any(id => id == scope || id.StartsWith(scope + ".", StringComparison.Ordinal)))
+                        return false;
+            }
+            return true;
         }
 
         private static void BatchUpmRemove(string[] packageIds, Action onComplete = null)

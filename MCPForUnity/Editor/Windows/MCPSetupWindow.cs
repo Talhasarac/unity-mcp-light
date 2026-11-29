@@ -246,10 +246,12 @@ namespace MCPForUnity.Editor.Windows
         {
             if (_uvInstallTask != null) return; // already running
 
+            var python = _dependencyResult?.Dependencies.Find(d => d.Name == "Python");
+            if (python == null || !python.IsAvailable) return;
+
             bool proceed = EditorUtility.DisplayDialog(
                 "Install UV",
-                "This will download and run the official uv installer:\n\n" +
-                UvInstaller.DescribeCommand() +
+                $"Install uv {UvInstaller.Version} from a SHA-256-verified PyPI wheel into your user’s .local/bin directory." +
                 "\n\nContinue?",
                 "Install",
                 "Cancel");
@@ -260,7 +262,7 @@ namespace MCPForUnity.Editor.Windows
             statusMessage.text = "Installing uv… this can take a moment.";
             statusMessage.style.color = new StyleColor(new Color(1f, 0.6f, 0f));
 
-            _uvInstallTask = Task.Run(() => UvInstaller.Run());
+            _uvInstallTask = Task.Run(() => UvInstaller.Run(python.Path));
             EditorApplication.update += PollUvInstall;
         }
 
@@ -345,7 +347,7 @@ namespace MCPForUnity.Editor.Windows
             bool uvMissing = uvDep != null && !uvDep.IsAvailable;
             if (installUvButton != null)
             {
-                bool showInstall = uvMissing && UvInstaller.IsSupported && _uvInstallTask == null;
+                bool showInstall = uvMissing && pythonDep?.IsAvailable == true && UvInstaller.IsSupported && _uvInstallTask == null;
                 installUvButton.style.display = showInstall ? DisplayStyle.Flex : DisplayStyle.None;
             }
 

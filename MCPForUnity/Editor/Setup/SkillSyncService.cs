@@ -14,6 +14,8 @@ namespace MCPForUnity.Editor.Setup
     public static class SkillSyncService
     {
         private const string DefaultRepoUrl = "https://github.com/Talhasarac/unity-mcp-light";
+        internal const string SkillRevision = "2e59e426808cfa15c0b874c5b2135d9ab191ac03";
+        private const string SkillManifestSha256 = "52eed8d6c998e816d70a73bde1b1f02b855ccca8df2a396631a06fafdc49c8e0";
         private const string SkillSubdir = ".claude/skills/unity-mcp-skill";
         private const string SyncOwnershipMarker = ".unity-mcp-skill-sync";
         private const string LastSyncedCommitKeyPrefix = "UnityMcpSkillSync.LastSyncedCommit";
@@ -94,7 +96,7 @@ namespace MCPForUnity.Editor.Setup
             log?.Invoke($"Plan => Added:{plan.Added.Count} Updated:{plan.Updated.Count} Deleted:{plan.Deleted.Count}");
             LogPlanDetails(plan, log);
 
-            ApplyPlan(repoInfo, snapshot.CommitSha, snapshot.SubdirPath, installPath, plan, pathComparison, log);
+            ApplyPlan(repoInfo, snapshot, installPath, plan, pathComparison, log);
             log?.Invoke("Files mirrored to install directory.");
 
             ValidateFileHashes(installPath, snapshot.Files, pathComparison, log);
@@ -149,6 +151,15 @@ namespace MCPForUnity.Editor.Setup
             return TryParseOwnerAndRepo(repoPathFromUri, out repoInfo);
         }
 
+        private static bool IsOfficialRepository(GitHubRepoInfo repo)
+        {
+            return string.Equals(repo.Owner, "Talhasarac", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(repo.Repo, "unity-mcp-light", StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static bool UsesPinnedRevision(string url) =>
+            TryParseGitHubRepository(url, out var repo) && IsOfficialRepository(repo);
+
         private static bool TryParseOwnerAndRepo(string path, out GitHubRepoInfo repoInfo)
         {
             repoInfo = default;
@@ -177,7 +188,9 @@ namespace MCPForUnity.Editor.Setup
         private static RemoteSnapshot FetchRemoteSnapshot(GitHubRepoInfo repoInfo, string branch, string subdir, Action<string> log)
         {
             using var client = CreateGitHubClient();
-            var commitSha = FetchBranchHeadCommitSha(client, repoInfo, branch, log);
+            var commitSha = IsOfficialRepository(repoInfo)
+                ? SkillRevision
+                : FetchBranchHeadCommitSha(client, repoInfo, branch, log);
             var treeApiUrl = BuildTreeApiUrl(repoInfo, commitSha);
             log?.Invoke($"Fetching remote directory tree at commit {ShortCommit(commitSha)}...");
             var json = DownloadString(client, treeApiUrl);
@@ -239,6 +252,16 @@ namespace MCPForUnity.Editor.Setup
                 throw new InvalidOperationException($"Remote directory not found: {normalizedSubdir}");
             }
 
+            if (IsOfficialRepository(repoInfo))
+            {
+                // Bind the complete file list and blob IDs to the snapshot shipped with this editor.
+                string manifest = string.Concat(remoteFiles.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                    .Select(pair => pair.Key + "\0" + pair.Value + "\n"));
+                using var hash = SHA256.Create();
+                string digest = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(manifest))).Replace("-", "");
+                if (!string.Equals(digest, SkillManifestSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("The remote skill manifest differs from the pinned snapshot.");
+            }
             log?.Invoke($"Remote file count: {remoteFiles.Count}");
             return new RemoteSnapshot(commitSha, normalizedSubdir, remoteFiles);
         }
@@ -279,7 +302,7 @@ namespace MCPForUnity.Editor.Setup
 
         internal static HttpClient CreateGitHubClient()
         {
-            var client = new HttpClient
+            var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             {
                 Timeout = TimeSpan.FromSeconds(60)
             };
@@ -433,23 +456,26 @@ namespace MCPForUnity.Editor.Setup
             return plan;
         }
 
-        private static void ApplyPlan(GitHubRepoInfo repoInfo, string commitSha, string remoteSubdir, string targetRoot, SyncPlan plan, StringComparison pathComparison, Action<string> log)
+        private static void ApplyPlan(GitHubRepoInfo repoInfo, RemoteSnapshot snapshot, string targetRoot, SyncPlan plan, StringComparison pathComparison, Action<string> log)
         {
             using var client = CreateGitHubClient();
+            var verified = new Dictionary<string, byte[]>();
             foreach (var relativePath in plan.Added.Concat(plan.Updated))
             {
-                var remoteFilePath = CombineRemotePath(remoteSubdir, relativePath);
-                var downloadUrl = BuildRawFileUrl(repoInfo, commitSha, remoteFilePath);
-                var targetFile = ResolvePathUnderRoot(targetRoot, relativePath, pathComparison);
-                var targetDirectory = Path.GetDirectoryName(targetFile);
-                if (!string.IsNullOrEmpty(targetDirectory))
-                {
-                    Directory.CreateDirectory(targetDirectory);
-                }
-
+                var remoteFilePath = CombineRemotePath(snapshot.SubdirPath, relativePath);
+                var downloadUrl = BuildRawFileUrl(repoInfo, snapshot.CommitSha, remoteFilePath);
                 log?.Invoke($"Download: {relativePath}");
                 var bytes = DownloadBytes(client, downloadUrl);
-                File.WriteAllBytes(targetFile, bytes);
+                if (ComputeGitBlobSha1(bytes) != snapshot.Files[relativePath])
+                    throw new InvalidDataException($"Downloaded skill file failed verification: {relativePath}");
+                verified.Add(relativePath, bytes);
+            }
+
+            foreach (var item in verified)
+            {
+                var targetFile = ResolvePathUnderRoot(targetRoot, item.Key, pathComparison);
+                Directory.CreateDirectory(Path.GetDirectoryName(targetFile));
+                File.WriteAllBytes(targetFile, item.Value);
             }
 
             foreach (var relativePath in plan.Deleted)
@@ -511,18 +537,33 @@ namespace MCPForUnity.Editor.Setup
             }
 
             var normalizedRoot = Path.GetFullPath(root);
-            foreach (var filePath in Directory.GetFiles(normalizedRoot, "*", SearchOption.AllDirectories))
+            var pending = new Stack<string>();
+            pending.Push(normalizedRoot);
+            while (pending.Count > 0)
             {
-                var relativePath = Path.GetRelativePath(normalizedRoot, filePath).Replace('\\', '/');
-                if (string.Equals(relativePath, SyncOwnershipMarker, StringComparison.OrdinalIgnoreCase))
+                var directory = pending.Pop();
+                RejectLink(directory);
+                foreach (var path in Directory.EnumerateFileSystemEntries(directory))
                 {
-                    continue;
+                    RejectLink(path);
+                    if (Directory.Exists(path))
+                    {
+                        pending.Push(path);
+                        continue;
+                    }
+                    var relative = Path.GetRelativePath(normalizedRoot, path).Replace(Path.DirectorySeparatorChar, '/');
+                    if (!string.Equals(relative, SyncOwnershipMarker, StringComparison.OrdinalIgnoreCase))
+                        map.Add(relative, path);
                 }
-
-                map[relativePath] = filePath;
             }
 
             return map;
+        }
+
+        private static void RejectLink(string path)
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException($"Skill sync cannot modify a linked path: {path}");
         }
 
         private static void EnsureManagedInstallRoot(

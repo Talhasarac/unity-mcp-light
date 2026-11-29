@@ -84,7 +84,7 @@ namespace MCPForUnity.Editor.Dependencies.PlatformDetectors
    - Or use pyenv: https://github.com/pyenv/pyenv
 
 2. uv Package Manager: Install via curl
-   - Run: curl -LsSf https://astral.sh/uv/install.sh | sh
+   - Use Install UV Automatically in the Unity MCP Light setup window.
    - Or download from: https://github.com/astral-sh/uv/releases
 
 3. MCP Server: Will be installed automatically by MCP for Unity

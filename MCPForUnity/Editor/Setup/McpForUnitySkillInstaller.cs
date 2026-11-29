@@ -63,7 +63,7 @@ namespace MCPForUnity.Editor.Setup
         private void OnGUI()
         {
             FlushPendingLogs();
-            EditorGUILayout.HelpBox("Sync Unity MCP Skill to the latest on the selected branch and output the changed file list.", MessageType.Info);
+            EditorGUILayout.HelpBox("The official skill is pinned to this Unity package. A custom repository uses the selected branch.", MessageType.Info);
             EditorGUILayout.Space(4f);
 
             EditorGUILayout.LabelField("Config", EditorStyles.boldLabel);
@@ -100,7 +100,8 @@ namespace MCPForUnity.Editor.Setup
             EditorGUILayout.BeginHorizontal();
             using (new EditorGUI.DisabledScope(_isRunning))
             {
-                if (GUILayout.Button($"Sync Latest ({_targetBranch})", GUILayout.Height(32f)))
+                string revision = SkillSyncService.UsesPinnedRevision(_repoUrl) ? SkillSyncService.SkillRevision.Substring(0, 8) : _targetBranch;
+                if (GUILayout.Button($"Sync Skill ({revision})", GUILayout.Height(32f)))
                 {
                     AppendLineImmediate("Sync task queued...");
                     AppendLineImmediate("Will use GitHub API to read the remote directory tree and perform incremental sync (no repository clone).");

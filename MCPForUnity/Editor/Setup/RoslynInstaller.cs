@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -12,16 +14,16 @@ namespace MCPForUnity.Editor.Setup
     {
         private const string PluginsRelPath = "Plugins/Roslyn";
 
-        private static readonly (string packageId, string version, string dllPath, string dllName)[] NuGetEntries =
+        private static readonly (string packageId, string version, string dllPath, string dllName, string sha256)[] NuGetEntries =
         {
-            ("microsoft.codeanalysis.common",         "4.12.0", "lib/netstandard2.0/Microsoft.CodeAnalysis.dll",                   "Microsoft.CodeAnalysis.dll"),
-            ("microsoft.codeanalysis.csharp",         "4.12.0", "lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll",            "Microsoft.CodeAnalysis.CSharp.dll"),
-            ("system.collections.immutable",          "8.0.0",  "lib/netstandard2.0/System.Collections.Immutable.dll",             "System.Collections.Immutable.dll"),
-            ("system.reflection.metadata",            "8.0.0",  "lib/netstandard2.0/System.Reflection.Metadata.dll",               "System.Reflection.Metadata.dll"),
+            ("microsoft.codeanalysis.common",         "4.12.0", "lib/netstandard2.0/Microsoft.CodeAnalysis.dll",                   "Microsoft.CodeAnalysis.dll", "9a6fce286df33cb01e4d5199b6e2f1486fa3a500ce7219f5a321ea041256d87a"),
+            ("microsoft.codeanalysis.csharp",         "4.12.0", "lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll",            "Microsoft.CodeAnalysis.CSharp.dll", "9b58b5439a7212ae25028623344f5b6848d3a651fcf9b5f1e70480f9e3267a19"),
+            ("system.collections.immutable",          "8.0.0",  "lib/netstandard2.0/System.Collections.Immutable.dll",             "System.Collections.Immutable.dll", "17b3958ca370a6a6d487c95389d6ea256622e3bea7b2af67fba934f90551a37c"),
+            ("system.reflection.metadata",            "8.0.0",  "lib/netstandard2.0/System.Reflection.Metadata.dll",               "System.Reflection.Metadata.dll", "750182df425ab880d63565ccad234e2677156b5ba6475b228dacd8c140dd4881"),
             // Transitive dep of Microsoft.CodeAnalysis.* on netstandard2.0. Without it, Roslyn's StringTable
             // static cctor throws FileNotFoundException for v6.0.0.0 and every Roslyn entry point fails to
             // initialize. Unity ships a v4.x of this assembly which does NOT satisfy the v6 reference.
-            ("system.runtime.compilerservices.unsafe","6.0.0",  "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",   "System.Runtime.CompilerServices.Unsafe.dll"),
+            ("system.runtime.compilerservices.unsafe","6.0.0",  "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",   "System.Runtime.CompilerServices.Unsafe.dll", "6c41b53e70e9eee298cff3a02ce5acdd15b04125589be0273f0566026720a762"),
         };
 
         public static bool IsInstalled()
@@ -71,11 +73,11 @@ namespace MCPForUnity.Editor.Setup
 
             try
             {
-                Directory.CreateDirectory(destFolder);
+                var verified = new Dictionary<string, byte[]>();
 
                 for (int i = 0; i < NuGetEntries.Length; i++)
                 {
-                    var (packageId, pkgVersion, dllPathInZip, dllName) = NuGetEntries[i];
+                    var (packageId, pkgVersion, dllPathInZip, dllName, sha256) = NuGetEntries[i];
 
                     if (interactive)
                     {
@@ -99,19 +101,19 @@ namespace MCPForUnity.Editor.Setup
                             throw new Exception($"Failed to download {packageId}: {request.error}");
 
                         byte[] nupkgBytes = request.downloadHandler.data;
+                        using var hash = SHA256.Create();
+                        string actual = BitConverter.ToString(hash.ComputeHash(nupkgBytes)).Replace("-", "");
+                        if (!string.Equals(actual, sha256, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException($"Checksum mismatch for {packageId} {pkgVersion}.");
                         byte[] dllBytes = ExtractFileFromZip(nupkgBytes, dllPathInZip);
 
-                        if (dllBytes == null)
-                        {
-                            Debug.LogError($"[MCP] Could not find {dllPathInZip} in {packageId}.{pkgVersion}.nupkg");
-                            continue;
-                        }
-
-                        string destPath = Path.Combine(destFolder, dllName);
-                        File.WriteAllBytes(destPath, dllBytes);
-                        Debug.Log($"[MCP] Extracted {dllName} ({dllBytes.Length / 1024}KB) → Assets/{PluginsRelPath}/{dllName}");
+                        verified.Add(dllName, dllBytes ?? throw new InvalidDataException($"Missing {dllPathInZip} in {packageId}."));
                     }
                 }
+
+                Directory.CreateDirectory(destFolder);
+                foreach (var dll in verified)
+                    File.WriteAllBytes(Path.Combine(destFolder, dll.Key), dll.Value);
 
                 if (interactive)
                     EditorUtility.DisplayProgressBar("Installing Roslyn", "Refreshing assets...", 0.95f);
