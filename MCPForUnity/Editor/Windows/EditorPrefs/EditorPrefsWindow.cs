@@ -47,7 +47,6 @@ namespace MCPForUnity.Editor.Windows
             // Integer prefs
             { EditorPrefKeys.UnitySocketPort, EditorPrefType.Int },
             { EditorPrefKeys.ValidationLevel, EditorPrefType.Int },
-            { EditorPrefKeys.LastUpdateCheck, EditorPrefType.String },
             { EditorPrefKeys.LastStdIoUpgradeVersion, EditorPrefType.Int },
             { EditorPrefKeys.LastLocalHttpServerPid, EditorPrefType.Int },
             { EditorPrefKeys.LastLocalHttpServerPort, EditorPrefType.Int },
@@ -68,9 +67,6 @@ namespace MCPForUnity.Editor.Windows
             { EditorPrefKeys.PackageDeployLastSourcePath, EditorPrefType.String },
             { EditorPrefKeys.ServerSrc, EditorPrefType.String },
             { EditorPrefKeys.LastSelectedClientId, EditorPrefType.String },
-            { EditorPrefKeys.LatestKnownVersion, EditorPrefType.String },
-            { EditorPrefKeys.LastAssetStoreUpdateCheck, EditorPrefType.String },
-            { EditorPrefKeys.LatestKnownAssetStoreVersion, EditorPrefType.String },
             { EditorPrefKeys.LastLocalHttpServerStartedUtc, EditorPrefType.String },
             { EditorPrefKeys.LastLocalHttpServerPidArgsHash, EditorPrefType.String },
             { EditorPrefKeys.LastLocalHttpServerPidFilePath, EditorPrefType.String },
