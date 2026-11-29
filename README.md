@@ -11,7 +11,7 @@
 
 ---
 
-**Unity MCP Light v1.0.4 — rewrite.** Light now uses its own version numbering, starting at v1. This rewrite focuses on multiple agents sharing one editor, accurate tool capabilities, and a **Repair Connection** button for client/server setup. See the [v1 release notes](CHANGELOG.md).
+**Unity MCP Light v1.0.5 removes usage telemetry and automatic update checks.** Open **Window → Unity MCP Light** and check for **v1.0.5** in the header to confirm the update. [Release notes](CHANGELOG.md)
 
 Derived from upstream **MCP for Unity v10.3.0**. Upstream attribution and license notices are retained; upstream version numbers describe the project's history, not Light's current release.
 

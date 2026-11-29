@@ -2,6 +2,12 @@
 
 Light uses independent semantic versioning starting with v1.0.0. Earlier 10.x numbers identify the upstream MCP for Unity baseline; they are not earlier releases in Light's v1 sequence. Original upstream attribution and license notices remain intact.
 
+## v1.0.5 — Usage telemetry removed — 2026-11-29
+
+- Removed usage telemetry from the Unity editor and Python server, and removed the automatic package version check.
+- Hardened component installers and pinned the default server to version 1.0.5.
+- To verify the update, open **Window → Unity MCP Light** and look for **v1.0.5** in the header. Reconfigure and restart existing MCP clients to pick up the matching server.
+
 ## v1.0.4 — Capture recovery without replacing Scene view — 2026-10-31
 
 - Reuse a visible Game view or prepare a separate MCP Game view beside Inspector/Project when safe, otherwise floating. Restore the previously focused window without repeatedly switching tabs.

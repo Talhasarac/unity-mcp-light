@@ -24,7 +24,7 @@ Install this fork using `uvx`. The PyPI package is upstream, not Light. The exam
 **Run Server (HTTP):**
 
 ```bash
-uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server" mcp-for-unity --transport http --http-url http://localhost:8080
+uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server" mcp-for-unity --transport http --http-url http://localhost:8080
 ```
 
 **MCP Client Configuration (HTTP):**
@@ -48,7 +48,7 @@ uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server",
+        "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server",
         "mcp-for-unity",
         "--transport",
         "stdio"
@@ -69,7 +69,7 @@ Use this configuration to run Light v1.0.2. Replace the tag with `main` only whe
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server",
+        "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server",
         "mcp-for-unity",
         "--transport",
         "stdio"
@@ -162,19 +162,19 @@ API key authentication (remote-hosted mode):
 **Stdio (default):**
 
 ```bash
-uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server" mcp-for-unity --transport stdio
+uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server" mcp-for-unity --transport stdio
 ```
 
 **HTTP (local):**
 
 ```bash
-uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server" mcp-for-unity --transport http --http-host 127.0.0.1 --http-port 8080
+uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server" mcp-for-unity --transport http --http-host 127.0.0.1 --http-port 8080
 ```
 
 **HTTP (remote-hosted with API key auth):**
 
 ```bash
-uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@a3eaacac22a02c1ef9e97a1a237e01333f031fe4#subdirectory=Server" mcp-for-unity \
+uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@7797164f0555b077d58797934173d5206929214c#subdirectory=Server" mcp-for-unity \
   --transport http \
   --http-host 0.0.0.0 \
   --http-port 8080 \
