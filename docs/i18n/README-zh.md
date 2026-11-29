@@ -171,7 +171,6 @@ MCP for Unity 支持同时开多个 Unity 编辑器实例。想把操作定向�
 <details>
 <summary><strong>遥测与隐私</strong></summary>
 
-匿名、注重隐私的遥测（不收集代码、项目名或任何个人数据），用 `DISABLE_TELEMETRY=true` 就能关掉。详见 [TELEMETRY.md](../reference/TELEMETRY.md)。
 </details>
 
 ---

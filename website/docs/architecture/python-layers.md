@@ -48,7 +48,7 @@ A tool's `group` parameter controls per-session visibility — see [Tool Groups]
 
 ## Where the layers diverge from "just call the C# handler"
 
-- **MCP tools** add parameter normalization (camelCase → snake_case via `ParamNormalizerMiddleware`), telemetry, and per-session routing.
+- **MCP tools** add parameter normalization (camelCase → snake_case via `ParamNormalizerMiddleware`) and per-session routing.
 - **CLI commands** add `@handle_unity_errors` for terminal-friendly stack traces, and synchronous wrappers around the async core.
 - **Resources** skip middleware entirely — they're meant to be hot-path.
 
@@ -60,7 +60,7 @@ A tool's `group` parameter controls per-session visibility — see [Tool Groups]
 2. Calls `register_all_tools(mcp)` — auto-discovery
 3. Calls `register_all_resources(mcp)` — same pattern, different decorator
 4. Sets up the WebSocket hub for HTTP transport
-5. Configures middleware (telemetry, normalization, instance routing)
+5. Configures middleware (normalization, instance routing)
 6. Starts the transport (`http`/`stdio` from `core.config`)
 
 ## Where to read more

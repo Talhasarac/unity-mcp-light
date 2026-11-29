@@ -157,14 +157,6 @@ API key authentication (remote-hosted mode):
 - `UNITY_MCP_API_KEY_SERVICE_TOKEN_HEADER` - Header name for server-to-auth-service authentication
 - `UNITY_MCP_API_KEY_SERVICE_TOKEN` - Token value sent to the auth service for server authentication
 
-Telemetry:
-
-- `DISABLE_TELEMETRY=1` - Disable anonymous telemetry (opt-out)
-- `UNITY_MCP_DISABLE_TELEMETRY=1` - Same as `DISABLE_TELEMETRY`
-- `MCP_DISABLE_TELEMETRY=1` - Same as `DISABLE_TELEMETRY`
-- `UNITY_MCP_TELEMETRY_ENDPOINT` - Override telemetry endpoint URL
-- `UNITY_MCP_TELEMETRY_TIMEOUT` - Override telemetry request timeout (seconds)
-
 ### Examples
 
 **Stdio (default):**
@@ -189,12 +181,6 @@ uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@v1.0.2#subdirector
   --http-remote-hosted \
   --api-key-validation-url https://auth.example.com/api/validate-key \
   --api-key-login-url https://app.example.com/api-keys
-```
-
-**Disable telemetry:**
-
-```bash
-DISABLE_TELEMETRY=1 uvx --from "git+https://github.com/Talhasarac/unity-mcp-light@v1.0.2#subdirectory=Server" mcp-for-unity --transport stdio
 ```
 
 ---

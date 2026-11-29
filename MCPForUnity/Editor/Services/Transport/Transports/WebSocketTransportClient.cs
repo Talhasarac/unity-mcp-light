@@ -485,7 +485,7 @@ namespace MCPForUnity.Editor.Services.Transport.Transports
                     await SendPongAsync(token).ConfigureAwait(false);
                     break;
                 default:
-                    // No-op for unrecognised types (keep-alives, telemetry, etc.)
+                    // No-op for unrecognised types (such as keep-alives)
                     break;
             }
         }

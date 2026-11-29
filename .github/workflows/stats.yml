@@ -1,6 +1,5 @@
 name: Adoption stats (maintainer-only)
-# Posts unified PyPI install + docs-traffic numbers to the workflow run summary,
-# which is visible ONLY to repo collaborators. Nothing is published publicly.
+# Posts aggregate GitHub and PyPI statistics to the workflow run summary.
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -20,6 +19,4 @@ jobs:
           # need a maintainer PAT with Administration: read (STATS_GITHUB_TOKEN).
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STATS_GITHUB_TOKEN: ${{ secrets.STATS_GITHUB_TOKEN }}
-          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
-          GOATCOUNTER_SITE: ${{ secrets.GOATCOUNTER_SITE }}
         run: node website/scripts/fetch-stats.mjs >> "$GITHUB_STEP_SUMMARY"

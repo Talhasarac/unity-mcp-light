@@ -20,24 +20,21 @@ test('normalizePypiRecent marks failed requests as unavailable', () => {
   );
 });
 
-test('buildStats maps github + pypi + web', () => {
+test('buildStats maps github + pypi', () => {
   const stats = buildStats({
     recent: { data: { last_day: 1, last_week: 2, last_month: 3 } },
     repo: { stargazers_count: 11102, forks_count: 1229 },
     clones: { uniques: 84 },
     views: { uniques: 530 },
-    webPageviews: { total: 42 },
     generatedAt: 't',
   });
   assert.deepEqual(stats.github, { stars: 11102, forks: 1229, uniqueCloners14d: 84, uniqueViewers14d: 530 });
   assert.deepEqual(stats.pypi, { lastDay: 1, lastWeek: 2, lastMonth: 3 });
-  assert.deepEqual(stats.web, { total: 42 });
 });
 
 test('buildStats nulls github fields when sources unavailable', () => {
   const stats = buildStats({ recent: { data: {} }, generatedAt: 't' });
   assert.deepEqual(stats.github, { stars: null, forks: null, uniqueCloners14d: null, uniqueViewers14d: null });
-  assert.equal(stats.web, null);
 });
 
 test('renderSummary leads with real-user signals and labels PyPI as inflated', () => {
@@ -52,7 +49,6 @@ test('renderSummary leads with real-user signals and labels PyPI as inflated', (
   assert.match(md, /Real-user signals/);
   assert.match(md, /GitHub stars \| 11,102/);
   assert.match(md, /Unique repo cloners \(14d\) \| 84/);
-  assert.match(md, /true active users/);            // DAU/WAU flagged first
   assert.match(md, /inflated — NOT a user count/);
   assert.match(md, /Last month \| 192,776/);
 });
